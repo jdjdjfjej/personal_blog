@@ -1,0 +1,35 @@
+# Dependencies
+vue3-blog/node_modules/
+**/node_modules/
+
+# Frontend build output
+vue3-blog/dist/
+**/dist/
+
+# Backend build output
+personal-blog/target/
+**/target/
+
+# IDE
+.idea/
+**/.idea/
+.vscode/
+**/.vscode/
+*.iml
+
+# Local secrets and environment files
+personal-blog/src/main/resources/application.yml
+personal-blog/src/main/resources/application-*.yml
+*.local
+.env
+.env.*
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store

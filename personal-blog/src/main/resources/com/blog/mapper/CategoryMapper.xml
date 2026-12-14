@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.blog.mapper.CategoryMapper">
+
+    <!-- 分类结果映射 -->
+    <resultMap id="BaseResultMap" type="com.blog.entity.Category">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="description" column="description" />
+        <result property="sortOrder" column="sort_order" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="articleCount" column="articleCount" />
+    </resultMap>
+
+    <!-- 文章VO结果映射 -->
+    <resultMap id="ArticleVOResultMap" type="com.blog.vo.ArticleVO">
+        <id property="id" column="id" />
+        <result property="title" column="title" />
+        <result property="content" column="content" />
+        <result property="summary" column="summary" />
+        <result property="authorId" column="author_id" />
+        <result property="categoryId" column="category_id" />
+        <result property="viewCount" column="view_count" />
+        <result property="reviewStatus" column="review_status" />
+        <result property="publishTime" column="publish_time" />
+        <result property="createTime" column="create_time" />
+        <result property="updateTime" column="update_time" />
+        <result property="authorName" column="authorName" />
+        <result property="categoryName" column="categoryName" />
+        <result property="commentCount" column="commentCount" />
+    </resultMap>
+
+    <!-- 根据分类ID查询文章 -->
+    <select id="selectArticleByCategoryId" resultType="com.blog.entity.Article">
+        SELECT a.id, a.title, a.content, a.summary, a.author_id, a.category_id,
+               a.view_count, a.review_status, a.publish_time, a.create_time, a.update_time
+        FROM article a
+        WHERE a.category_id = #{categoryId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询分类下的文章数量 -->
+    <select id="countArticlesByCategoryId" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM article WHERE category_id = #{categoryId}
+    </select>
+
+    <!-- 查询指定分类下的已审核文章列表 -->
+    <select id="selectApprovedArticlesByCategoryId" resultMap="ArticleVOResultMap">
+        SELECT a.id, a.title, a.content, a.summary, a.author_id, a.category_id,
+               a.view_count, a.review_status, a.publish_time, a.create_time, a.update_time,
+               u.username AS authorName, c.name AS categoryName,
+               (SELECT COUNT(*) FROM comment WHERE article_id = a.id) AS commentCount
+        FROM article a
+        INNER JOIN user u ON a.author_id = u.id
+        INNER JOIN category c ON a.category_id = c.id
+        WHERE a.category_id = #{categoryId} AND a.review_status = 'APPROVED'
+        ORDER BY a.publish_time DESC
+    </select>
+
+    <!-- 查询所有分类及其已审核文章数量 -->
+    <select id="selectCategoriesWithArticleCount" resultMap="BaseResultMap">
+        SELECT c.*,
+               (SELECT COUNT(*) FROM article WHERE category_id = c.id AND review_status = 'APPROVED') AS articleCount
+        FROM category c
+        ORDER BY c.sort_order ASC
+    </select>
+
+</mapper>

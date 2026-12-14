@@ -1,0 +1,31 @@
+package com.blog.entity;
+
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import java.time.LocalDateTime;
+
+/**
+ * 权限实体类
+ */
+@Data
+@TableName("permission")
+public class Permission {
+    @TableId(type = IdType.AUTO)
+    private Long id;
+    
+    private String permissionName;
+    
+    private String permissionCode;
+    
+    private String resourceType;
+    
+    private String action;
+    
+    private String description;
+    
+    @TableField(fill = FieldFill.INSERT)
+    private LocalDateTime createTime;
+    
+    @TableField(fill = FieldFill.INSERT_UPDATE)
+    private LocalDateTime updateTime;
+}
